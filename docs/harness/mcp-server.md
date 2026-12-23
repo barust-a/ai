@@ -220,7 +220,7 @@ Some work keeps running while it waits. The result then has `status: "waiting"`:
 
 `chat` takes `attachments`, the files to send with the message. Each attachment is one of these:
 
-- `{ path }`: a file on the machine of the server. The file must be inside a folder that the server can read. `chat` lists this kind only when the server has `filePaths`.
+- `{ path }`: a file on the machine of the server. The file must be inside a folder that the server can read.
 - `{ url, mimeType }`: a URL that goes to the model as it is. The server does not download it. `mimeType` is optional when the URL ends in a known file extension.
 - `{ data, mimeType }`: the bytes of the file in base64.
 
@@ -233,7 +233,7 @@ Each attachment also takes an optional `name`, and no other field. This `chat` c
 }
 ```
 
-The server reads a `path` only inside the `filePaths` option. By default it reads no files and refuses every `path`, so send `url` or `data`.
+The server reads a `path` only inside the `filePaths` option. By default it reads no files, so send `url` or `data`.
 
 When the work makes media, the results of `chat`, `approve`, `reject`, `resolve`, and `answer` include it:
 

@@ -56,9 +56,9 @@ export const Route = createFileRoute('/api/harness-mcp-strict')({
                 message,
                 attachment: image,
               }),
-              pathAttachment: await mcp.callTool('chat', {
+              attachmentUnknown: await mcp.callTool('chat', {
                 message,
-                attachments: [{ path: '/etc/hosts' }],
+                attachments: [{ ...image, size: 5 }],
               }),
               status: await mcp.callTool('status', {}),
               statusUnknown: await mcp.callTool('status', { verbose: true }),

@@ -141,63 +141,57 @@ const nameSchema: JSONSchema = {
   description: 'The file name. Optional.',
 }
 
-const pathAttachmentSchema: JSONSchema = {
-  type: 'object',
-  properties: {
-    path: {
-      type: 'string',
-      description:
-        'A file path on the machine of the server. The file must be in a folder that the server allows.',
-    },
-    name: nameSchema,
+const attachmentsSchema: JSONSchema = {
+  type: 'array',
+  description: 'Files to send with the message.',
+  items: {
+    anyOf: [
+      {
+        type: 'object',
+        properties: {
+          path: {
+            type: 'string',
+            description:
+              'A file path on the machine of the server. The file must be in a folder that the server allows.',
+          },
+          name: nameSchema,
+        },
+        required: ['path'],
+        additionalProperties: false,
+      },
+      {
+        type: 'object',
+        properties: {
+          url: {
+            type: 'string',
+            description:
+              'A URL of the file. The model reads it. The server does not download it.',
+          },
+          mimeType: {
+            type: 'string',
+            description:
+              'The MIME type, for example image/png. Needed when the URL does not end in a known file extension.',
+          },
+          name: nameSchema,
+        },
+        required: ['url'],
+        additionalProperties: false,
+      },
+      {
+        type: 'object',
+        properties: {
+          data: { type: 'string', description: 'The file bytes in base64.' },
+          mimeType: {
+            type: 'string',
+            description: 'The MIME type, for example image/png.',
+          },
+          name: nameSchema,
+        },
+        required: ['data', 'mimeType'],
+        additionalProperties: false,
+      },
+    ],
   },
-  required: ['path'],
-  additionalProperties: false,
-}
-
-const urlAttachmentSchema: JSONSchema = {
-  type: 'object',
-  properties: {
-    url: {
-      type: 'string',
-      description:
-        'A URL of the file. The model reads it. The server does not download it.',
-    },
-    mimeType: {
-      type: 'string',
-      description:
-        'The MIME type, for example image/png. Needed when the URL does not end in a known file extension.',
-    },
-    name: nameSchema,
-  },
-  required: ['url'],
-  additionalProperties: false,
-}
-
-const dataAttachmentSchema: JSONSchema = {
-  type: 'object',
-  properties: {
-    data: { type: 'string', description: 'The file bytes in base64.' },
-    mimeType: {
-      type: 'string',
-      description: 'The MIME type, for example image/png.',
-    },
-    name: nameSchema,
-  },
-  required: ['data', 'mimeType'],
-  additionalProperties: false,
-}
-
-// A server with no `filePaths` refuses every `path`, so it does not list one.
-function attachmentsSchema(filePaths: ReadonlyArray<string>): JSONSchema {
-  const kinds = [urlAttachmentSchema, dataAttachmentSchema]
-  return {
-    type: 'array',
-    description: 'Files to send with the message.',
-    items: {
-      anyOf: filePaths.length > 0 ? [pathAttachmentSchema, ...kinds] : kinds,
-    },
-  }
 }
 
 /**
@@ -236,7 +230,7 @@ function attachmentsSchema(filePaths: ReadonlyArray<string>): JSONSchema {
  * turn, or the waits of a background agent run: `approved` for an
  * approval, and `payload` for the others. `answer` answers a question.
  *
- * `chat` takes `attachments`: `{ path }` (listed only with `filePaths`),
+ * `chat` takes `attachments`: `{ path }` (only inside `filePaths`),
  * `{ url, mimeType? }` (the model reads the URL, the server does not fetch
  * it), or `{ data, mimeType }` (base64). A result lists the media that the
  * work made in `media`. An image or audio file up to 5 MB comes back inline.
@@ -463,7 +457,7 @@ export async function createHarnessMcpServer<
       type: 'object',
       properties: {
         message: { type: 'string', description: 'The message.' },
-        attachments: attachmentsSchema(filePaths),
+        attachments: attachmentsSchema,
       },
       required: ['message'],
     }),
@@ -530,7 +524,6 @@ export async function createHarnessMcpServer<
       properties: {
         decisions: {
           type: 'array',
-          description: 'One decision for each interrupt or wait.',
           items: {
             type: 'object',
             properties: {

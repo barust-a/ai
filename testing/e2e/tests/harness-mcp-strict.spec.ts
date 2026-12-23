@@ -2,8 +2,8 @@ import { expect, test } from './fixtures'
 
 /**
  * The built-in tools of `createHarnessMcpServer` refuse arguments they do
- * not know, and `chat` lists no `path` attachment on a server with no
- * `filePaths`. See `src/routes/api.harness-mcp-strict.ts`.
+ * not know, also inside a `chat` attachment. See
+ * `src/routes/api.harness-mcp-strict.ts`.
  */
 
 type CallResult = {
@@ -15,7 +15,7 @@ const textOf = (result: CallResult) =>
   result.content?.map((block) => block.text ?? '').join('\n') ?? ''
 
 test.describe('harness MCP server: strict built-in inputs', () => {
-  test('runs valid calls and refuses unknown arguments and path attachments', async ({
+  test('runs valid calls and refuses unknown arguments', async ({
     request,
     testId,
   }) => {
@@ -30,12 +30,13 @@ test.describe('harness MCP server: strict built-in inputs', () => {
     const kinds = result.chatInput.properties.attachments.items.anyOf
     expect(
       kinds.map((kind: { required: Array<string> }) => kind.required[0]),
-    ).toEqual(['url', 'data'])
+    ).toEqual(['path', 'url', 'data'])
+    for (const kind of kinds) expect(kind.additionalProperties).toBe(false)
 
     expect(result.valid.isError ?? false).toBe(false)
     expect(textOf(result.valid)).toContain('A small red dot.')
 
-    for (const refused of [result.unknownArgument, result.pathAttachment]) {
+    for (const refused of [result.unknownArgument, result.attachmentUnknown]) {
       expect(refused.isError).toBe(true)
       expect(textOf(refused)).toContain('Invalid arguments for tool chat')
     }

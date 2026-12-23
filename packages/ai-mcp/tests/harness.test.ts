@@ -618,7 +618,6 @@ describe('createHarnessMcpServer', () => {
     }
     const resolve = control.find(({ name }) => name === 'resolve')
     expect(resolve?.inputSchema.properties?.decisions).toMatchObject({
-      description: expect.any(String),
       items: { additionalProperties: false },
     })
   })
